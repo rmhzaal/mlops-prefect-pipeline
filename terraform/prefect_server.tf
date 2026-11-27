@@ -1,25 +1,16 @@
-data "aws_vpc" "default" {
-  default = true
-}
 
-data "aws_subnets" "default" {
-  filter {
-    name   = "vpc-id"
-    values = [data.aws_vpc.default.id]
-  }
-}
 
 resource "aws_security_group" "prefect_server" {
   name        = "${var.project_name}-prefect-server"
   description = "Allow Prefect UI/API access from my IP only"
-  vpc_id      = data.aws_vpc.default.id
+  vpc_id      = var.vpc_id
 
   ingress {
     description = "Prefect UI/API"
     from_port   = 4200
     to_port     = 4200
     protocol    = "tcp"
-    cidr_blocks = [var.my_ip_cidr]
+    cidr_blocks = var.my_ip_cidrs
   }
 
   egress {
@@ -94,7 +85,7 @@ resource "aws_ecs_service" "prefect_server" {
   launch_type     = "FARGATE"
 
   network_configuration {
-    subnets          = data.aws_subnets.default.ids
+    subnets          = var.public_subnet_ids
     security_groups  = [aws_security_group.prefect_server.id]
     assign_public_ip = true
   }
