@@ -1,16 +1,14 @@
-
-
 resource "aws_security_group" "prefect_server" {
   name        = "${var.project_name}-prefect-server"
-  description = "Allow Prefect UI/API access from my IP only"
+  description = "Allow Prefect UI/API access only from the ALB"
   vpc_id      = var.vpc_id
 
   ingress {
-    description = "Prefect UI/API"
-    from_port   = 4200
-    to_port     = 4200
-    protocol    = "tcp"
-    cidr_blocks = var.my_ip_cidrs
+    description     = "Prefect UI/API, via the ALB only"
+    from_port       = 4200
+    to_port         = 4200
+    protocol        = "tcp"
+    security_groups = [aws_security_group.alb.id]
   }
 
   egress {
@@ -64,6 +62,9 @@ resource "aws_ecs_task_definition" "prefect_server" {
     essential = true
     command   = ["prefect", "server", "start", "--host", "0.0.0.0"]
     portMappings = [{ containerPort = 4200, hostPort = 4200, protocol = "tcp" }]
+    environment = [
+      { name = "PREFECT_UI_API_URL", value = "http://${aws_lb.prefect_server.dns_name}/api" }
+    ]
     logConfiguration = {
       logDriver = "awslogs"
       options = {
@@ -85,10 +86,18 @@ resource "aws_ecs_service" "prefect_server" {
   launch_type     = "FARGATE"
 
   network_configuration {
-    subnets          = var.public_subnet_ids
+    subnets          = var.private_subnet_ids
     security_groups  = [aws_security_group.prefect_server.id]
-    assign_public_ip = true
+    assign_public_ip = false
   }
+
+  load_balancer {
+    target_group_arn = aws_lb_target_group.prefect_server.arn
+    container_name   = "prefect-server"
+    container_port   = 4200
+  }
+
+  depends_on = [aws_lb_listener.prefect_server]
 
   tags = { Project = var.project_name }
 }
