@@ -1,0 +1,23 @@
+# Copy this file to terraform.tfvars and fill in real values.
+# terraform.tfvars itself is gitignored — never commit real IDs/IPs/secrets.
+
+aws_region   = "eu-west-2"
+project_name = "mlops-prefect-pipeline"
+
+# Microsoft Teams Workflows webhook URL (treat as a secret — this is what
+# actually gets written into AWS Secrets Manager by Terraform). Can also be
+# supplied via the TF_VAR_teams_webhook_url environment variable instead of
+# putting it in this file.
+teams_webhook_url = "https://REPLACE_ME"
+
+# Your current trusted IP(s), as CIDRs, allowed to reach the Prefect UI
+# through the ALB. This changes on a home dynamic IP connection — check
+# `curl -s ifconfig.me` against this value if you ever get a connection
+# timeout reaching the Prefect UI.
+my_ip_cidrs = ["203.0.113.1/32"]
+
+# This project uses a hand-built VPC (not Terraform-managed) with public
+# and private subnets. Fill in your own VPC's real IDs here.
+vpc_id             = "vpc-xxxxxxxxxxxxxxxxx"
+public_subnet_ids  = ["subnet-xxxxxxxxxxxxxxxxx", "subnet-xxxxxxxxxxxxxxxxx"]
+private_subnet_ids = ["subnet-xxxxxxxxxxxxxxxxx", "subnet-xxxxxxxxxxxxxxxxx"]
