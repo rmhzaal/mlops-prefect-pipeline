@@ -12,3 +12,7 @@ output "prefect_server_url" {
   description = "Stable URL for the Prefect server, via the ALB"
   value       = "http://${aws_lb.prefect_server.dns_name}"
 }
+
+output "flow_ecr_repository_url" {
+  value = aws_ecr_repository.flow.repository_url
+}
