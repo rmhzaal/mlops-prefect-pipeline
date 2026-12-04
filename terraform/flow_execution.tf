@@ -1,5 +1,5 @@
 # Security group for the flow's ECS tasks. These are short-lived batch
-# jobs, not a server — nothing needs to connect in, so no ingress rule at
+# jobs, not a server nothing needs to connect in, so no ingress rule at
 # all. They still need outbound access (to reach S3, Secrets Manager, and
 # CloudWatch Logs via the NAT Gateway from the private subnets).
 resource "aws_security_group" "flow_run" {
