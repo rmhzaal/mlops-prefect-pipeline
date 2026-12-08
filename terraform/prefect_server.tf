@@ -11,6 +11,14 @@ resource "aws_security_group" "prefect_server" {
     security_groups = [aws_security_group.alb.id]
   }
 
+  ingress {
+    description     = "Allow Prefect UI/API access from the internal ALB"
+    from_port       = 4200
+    to_port         = 4200
+    protocol        = "tcp"
+    security_groups = [aws_security_group.internal_alb.id]
+  }
+
   egress {
     from_port   = 0
     to_port     = 0

@@ -28,3 +28,7 @@ output "flow_run_security_group_id" {
 output "ecs_task_execution_role_arn" {
   value = aws_iam_role.ecs_task_execution.arn
 }
+
+output "prefect_server_internal_url" {
+  value = "http://${aws_lb.internal.dns_name}"
+}
