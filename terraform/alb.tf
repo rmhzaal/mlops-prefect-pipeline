@@ -11,6 +11,14 @@ resource "aws_security_group" "alb" {
     cidr_blocks = var.my_ip_cidrs
   }
 
+  ingress {
+    description     = "Allow flow run ECS tasks to report their state back to the Prefect API"
+    from_port       = 80
+    to_port         = 80
+    protocol        = "tcp"
+    security_groups = [aws_security_group.flow_run.id]
+  }
+
   egress {
     from_port   = 0
     to_port     = 0
@@ -32,7 +40,7 @@ resource "aws_lb" "prefect_server" {
 }
 
 resource "aws_lb_target_group" "prefect_server" {
-  name        = "${var.project_name}-prefect-tg"
+  name        = "prefect-server-tg"
   port        = 4200
   protocol    = "HTTP"
   vpc_id      = var.vpc_id
