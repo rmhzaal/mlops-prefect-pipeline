@@ -107,7 +107,7 @@ resource "aws_ecs_service" "prefect_server" {
 
   load_balancer {
     target_group_arn = aws_lb_target_group.prefect_internal.arn
-    container_name   = "prefect"
+    container_name   = "prefect-server"
     container_port   = 4200
   }
 
