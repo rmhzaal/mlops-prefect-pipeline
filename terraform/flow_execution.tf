@@ -78,3 +78,24 @@ resource "aws_iam_role_policy" "ecs_task_execution_logs" {
     }]
   })
 }
+
+# Lets us open an interactive shell into a running flow-run task for
+# diagnostics (ECS Exec), via AWS Systems Manager Session Manager.
+resource "aws_iam_role_policy" "flow_task_exec" {
+  name = "${var.project_name}-flow-task-exec-policy"
+  role = aws_iam_role.flow_task.id
+
+  policy = jsonencode({
+    Version = "2012-10-17"
+    Statement = [{
+      Effect = "Allow"
+      Action = [
+        "ssmmessages:CreateControlChannel",
+        "ssmmessages:CreateDataChannel",
+        "ssmmessages:OpenControlChannel",
+        "ssmmessages:OpenDataChannel"
+      ]
+      Resource = "*"
+    }]
+  })
+}
