@@ -58,3 +58,23 @@ resource "aws_iam_role_policy" "flow_task_permissions" {
     ]
   })
 }
+
+# The standard ECS execution-role managed policy covers logs:CreateLogStream
+# and logs:PutLogEvents into an EXISTING log group (that's how the Prefect
+# server's own logging already works, its log group was pre-created by
+# Terraform). It does not cover logs:CreateLogGroup, which is specifically
+# what's needed here since configure_cloudwatch_logs=true on the flow's
+# work pool creates its log group on the fly rather than ahead of time.
+resource "aws_iam_role_policy" "ecs_task_execution_logs" {
+  name = "${var.project_name}-ecs-task-execution-logs"
+  role = aws_iam_role.ecs_task_execution.id
+
+  policy = jsonencode({
+    Version = "2012-10-17"
+    Statement = [{
+      Effect   = "Allow"
+      Action   = "logs:CreateLogGroup"
+      Resource = "arn:aws:logs:${var.aws_region}:${data.aws_caller_identity.current.account_id}:log-group:prefect*"
+    }]
+  })
+}
