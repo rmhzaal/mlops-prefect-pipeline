@@ -105,6 +105,12 @@ resource "aws_ecs_service" "prefect_server" {
     container_port   = 4200
   }
 
+  load_balancer {
+    target_group_arn = aws_lb_target_group.prefect_internal.arn
+    container_name   = "prefect"
+    container_port   = 4200
+  }
+
   depends_on = [aws_lb_listener.prefect_server]
 
   tags = { Project = var.project_name }

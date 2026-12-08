@@ -25,7 +25,7 @@ resource "aws_security_group" "internal_alb" {
 }
 
 resource "aws_lb" "internal" {
-  name               = "${var.project_name}-internal-alb"
+  name               = "prefect-internal-alb"
   internal           = true
   load_balancer_type = "application"
   security_groups    = [aws_security_group.internal_alb.id]
@@ -41,6 +41,22 @@ resource "aws_lb_listener" "internal" {
 
   default_action {
     type             = "forward"
-    target_group_arn = aws_lb_target_group.prefect_server.arn
+    target_group_arn = aws_lb_target_group.prefect_internal.arn
   }
+}
+
+resource "aws_lb_target_group" "prefect_internal" {
+  name        = "prefect-internal-tg"
+  port        = 4200
+  protocol    = "HTTP"
+  vpc_id      = var.vpc_id
+  target_type = "ip"
+
+  health_check {
+    path     = "/api/health"
+    protocol = "HTTP"
+    matcher  = "200"
+  }
+
+  tags = { Project = var.project_name }
 }
